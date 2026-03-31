@@ -21,16 +21,20 @@ public class Product {
 
     private String imageUrl;
 
+    // Lưu id của category; nếu null xem như "Không có"
+    private String categoryId;
+
     public Product() {
     }
 
-    public Product(String id, String name, String description, BigDecimal price, int quantity, String imageUrl) {
+    public Product(String id, String name, String description, BigDecimal price, int quantity, String imageUrl, String categoryId) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.quantity = quantity;
         this.imageUrl = imageUrl;
+        this.categoryId = categoryId;
     }
 
     public String getId() {
@@ -79,6 +83,14 @@ public class Product {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(String categoryId) {
+        this.categoryId = categoryId;
     }
 }
 

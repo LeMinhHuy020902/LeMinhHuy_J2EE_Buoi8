@@ -11,6 +11,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5>Hello, <span th:text="${username}">username</span></h5>
         <div>
+            <a class="btn btn-outline-primary me-2" th:if="${username != 'anonymous'}" th:href="@{/cart}">Giỏ hàng</a>
             <a class="btn btn-outline-success me-2" th:if="${username == 'anonymous'}" th:href="@{/login}">Đăng nhập</a>
             <form th:if="${username != 'anonymous'}" th:action="@{/logout}" method="post" style="display:inline;">
                 <button type="submit" class="btn btn-outline-danger">Đăng xuất</button>
@@ -20,6 +21,34 @@
     <h1 class="mb-3">Danh sách sản phẩm</h1>
     <a class="btn btn-primary mb-3" th:href="@{/products/add}">Thêm sản phẩm</a>
 
+    <!-- Form tìm kiếm, lọc category & sắp xếp -->
+    <form class="row g-2 mb-3" th:action="@{/products}" method="get">
+        <div class="col-md-4">
+            <input type="text" class="form-control" name="keyword"
+                   placeholder="Nhập từ khóa sản phẩm..."
+                   th:value="${keyword}">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="categoryId">
+                <option value="">Tất cả danh mục</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${categoryId} == c.id">
+                </option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select" name="sort">
+                <option value="asc" th:selected="${sort} == 'asc'">Giá tăng dần</option>
+                <option value="desc" th:selected="${sort} == 'desc'">Giá giảm dần</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
     <table class="table table-bordered table-striped">
         <thead>
         <tr>
@@ -28,6 +57,8 @@
             <th>Mô tả</th>
             <th>Giá</th>
             <th>Số lượng</th>
+            <th>Danh mục</th>
+            <th>Giỏ hàng</th>
             <th>Hành động</th>
         </tr>
         </thead>
@@ -43,6 +74,22 @@
             <td th:text="${p.price}">Giá</td>
             <td th:text="${p.quantity}">Số lượng</td>
             <td>
+                <span th:if="${p.categoryId == null or #strings.isEmpty(p.categoryId)}">Không có</span>
+                <span th:if="${p.categoryId != null and !#strings.isEmpty(p.categoryId) and categoryNames != null and categoryNames.containsKey(p.categoryId)}"
+                      th:text="${categoryNames[p.categoryId]}">Điện thoại</span>
+                <span th:if="${p.categoryId != null and !#strings.isEmpty(p.categoryId) and (categoryNames == null or !categoryNames.containsKey(p.categoryId))}"
+                      class="text-muted">Không có</span>
+            </td>
+            <td>
+                <form th:action="@{/cart/add}" method="post" class="d-flex flex-wrap gap-1 align-items-center" th:if="${p.quantity > 0}">
+                    <input type="hidden" name="productId" th:value="${p.id}"/>
+                    <input type="number" name="quantity" class="form-control form-control-sm" style="width: 4.5rem;"
+                           value="1" min="1" th:attr="max=${p.quantity}"/>
+                    <button type="submit" class="btn btn-sm btn-success">Thêm</button>
+                </form>
+                <span th:if="${p.quantity <= 0}" class="text-muted small">Hết hàng</span>
+            </td>
+            <td>
                 <a class="btn btn-sm btn-warning"
                    th:href="@{|/products/edit/${p.id}|}">Sửa</a>
                 <a class="btn btn-sm btn-danger"
@@ -52,6 +99,26 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Phân trang -->
+    <nav th:if="${page != null and page.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/products(page=${page.number - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Previous</a>
+            </li>
+
+            <li class="page-item disabled">
+                <span class="page-link"
+                      th:text="${page.number + 1} + ' / ' + ${page.totalPages}">1 / 1</span>
+            </li>
+
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/products(page=${page.number + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Next</a>
+            </li>
+        </ul>
+    </nav>
 </div>
 </body>
 </html>

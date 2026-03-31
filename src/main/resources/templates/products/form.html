@@ -21,7 +21,7 @@
         Thông tin sản phẩm
     </h1>
 
-    <form th:action="${#strings.isEmpty(product.id) ? '/products' : '/products/update/' + product.id}"
+    <form th:action="${#strings.isEmpty(product.id) ? '/products/add' : '/products/update/' + product.id}"
           th:object="${product}"
           method="post">
         <div class="mb-3">
@@ -42,6 +42,17 @@
         <div class="mb-3">
             <label class="form-label">Số lượng</label>
             <input type="number" min="0" class="form-control" th:field="*{quantity}" required/>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Danh mục</label>
+            <select class="form-select" th:field="*{categoryId}">
+                <option value="">-- Không có --</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.name}">
+                </option>
+            </select>
         </div>
 
         <div class="mb-3">
